@@ -28,10 +28,10 @@ hashtree-fs = "=0.3.0"
 hashtree-nostr = "=0.4.0"
 hashtree-nostr-pubsub = "=0.4.0"
 nostr = "=0.44.7"
-nostr-pubsub = "=0.1.22"
+nostr-pubsub = "=0.1.24"
 nostr-pubsub-relay = "=0.1.15"
-nostr-pubsub-social-graph = "=0.3.0"
-nostr-social-graph = "=0.2.1"
+nostr-pubsub-social-graph = "=0.3.2"
+nostr-social-graph = "=0.2.4"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

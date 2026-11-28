@@ -1429,9 +1429,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-pubsub"
-version = "0.1.22"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30d7f47d8b4a1785dcb667abaf69a02b39b9978a6c72a2af444ad60560e48fe2"
+checksum = "aaf0527b041e92a7c1c5a404e07457cd917e85644dae2f1ca43b9f5c2ea498f5"
 dependencies = [
  "async-trait",
  "nostr",
@@ -1455,9 +1455,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-pubsub-social-graph"
-version = "0.3.0"
+version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9dd2d0a1cdacf1ea254ea05d7f63dd6624ff4ee6dae62c4c4000dd4db8b9666"
+checksum = "d5f30fb3320c0c24c66763a2aafa06b79f300611003e733f5268fbe5c5c00539"
 dependencies = [
  "async-trait",
  "nostr",
@@ -1465,6 +1465,7 @@ dependencies = [
  "nostr-social-graph",
  "nostr-social-memory",
  "thiserror 2.0.21",
+ "uuid",
 ]
 
 [[package]]
@@ -1502,9 +1503,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-social-graph"
-version = "0.2.1"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c791a910d0dfe97088bb9ebac2b0551e21102ae4f272ad2a8b20cec27e188402"
+checksum = "89114d095777d8a8f74f420162b79637a12c1518135fde5fa04f1ec95c014272"
 dependencies = [
  "hex",
  "indexmap",
@@ -1515,9 +1516,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-social-memory"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "39fb16cde2e5bb0e6eeed1c5c8740b01a3c90daa277c30c397715e84aa7a89c9"
+checksum = "4b28fbf489df058c877fba6d660d041883683d40272b5dbb8cf56679f1c105a1"
 dependencies = [
  "anyhow",
  "chrono",
