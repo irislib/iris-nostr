@@ -1,0 +1,46 @@
+name: Qualify iris-nostr 0.7.3
+on:
+  push:
+    branches: [codex/qualify-iris-nostr-073]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c0744e10f707d650d8994ab50814c854e6366847
+          persist-credentials: false
+      - name: Prepare the pinned toolchain and dependency inputs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = c0744e10f707d650d8994ab50814c854e6366847
+          curl --fail --location --retry 2 -o "$RUNNER_TEMP/rust.tar.xz" https://static.rust-lang.org/dist/2026-10-01/rust-1.99.0-x86_64-unknown-linux-gnu.tar.xz
+          echo "891c6366d7100feda0bca4c03ce63f3c9ac827cbebbc283e7433061d42c6a376  $RUNNER_TEMP/rust.tar.xz" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/rust.tar.xz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/rust-1.99.0-x86_64-unknown-linux-gnu/install.sh" --prefix="$RUNNER_TEMP/rust" --disable-ldconfig --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu,rustfmt-preview,clippy-preview
+          echo "$RUNNER_TEMP/rust/bin" >> "$GITHUB_PATH"
+          export CARGO_HOME="$RUNNER_TEMP/registry"
+          echo "CARGO_HOME=$CARGO_HOME" >> "$GITHUB_ENV"
+          PATH="$RUNNER_TEMP/rust/bin:$PATH" "$RUNNER_TEMP/rust/bin/cargo" fetch --locked
+      - name: Lint, test, and verify the source package
+        run: |
+          set -euo pipefail
+          test "$(command -v rustc)" = "$RUNNER_TEMP/rust/bin/rustc"
+          rustc --version --verbose
+          cargo fmt --check
+          sudo unshare --net bash -ceu '
+            ip link set lo up
+            exec sudo -u "$1" env HOME="$2" PATH="$3" CARGO_HOME="$4" CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_NET_OFFLINE=true bash -ceu "
+              cargo clippy --locked --all-targets -- -D warnings
+              cargo test --locked
+              cargo package --locked
+              cargo package --locked --list
+              sha256sum target/package/iris-nostr-0.7.3.crate
+            "
+          ' bash "$(id -un)" "$HOME" "$PATH" "$CARGO_HOME"
