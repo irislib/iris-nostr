@@ -7,7 +7,12 @@ use nostr::{
 use serde_json::{Value, json};
 
 fn parse(value: &str) -> Result<Nip19> {
-    let value = value.strip_prefix("nostr:").unwrap_or(value);
+    let value = value.trim();
+    let value = value
+        .strip_prefix("nostr:")
+        .or_else(|| value.strip_prefix("NOSTR:"))
+        .unwrap_or(value);
+    let value = value.strip_prefix('@').unwrap_or(value);
     ensure!(value.len() <= 16_384, "public reference is too long");
     ensure!(
         ["npub1", "nprofile1", "note1", "nevent1", "naddr1"]
@@ -57,4 +62,20 @@ pub fn decode(value: &str) -> Result<Value> {
         }
         _ => bail!("only public Nostr references are supported"),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nostr::nips::nip19::ToBech32;
+
+    #[test]
+    fn decodes_at_prefixed_and_nostr_uri_references() {
+        let key = PublicKey::from_hex(&"a".repeat(64)).unwrap();
+        let npub = key.to_bech32().unwrap();
+        assert_eq!(public_key(&format!("@{npub}")).unwrap(), key);
+        assert_eq!(public_key(&format!("nostr:{npub}")).unwrap(), key);
+        assert_eq!(decode(&format!("@{npub}")).unwrap()["type"], "npub");
+        assert!(public_key("@alice").is_err());
+    }
 }
